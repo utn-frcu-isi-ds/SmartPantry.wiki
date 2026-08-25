@@ -13,45 +13,65 @@ Este modelo es conceptual. Permite reconocer objetos, límites de consistencia y
 
 ## Diagrama conceptual de clases
 
+Cada bloque Mermaid representa el límite visual de un Aggregate. Las relaciones y multiplicidades se muestran únicamente entre objetos del dominio.
+
+### Aggregate Pantry
+
 ```mermaid
 classDiagram
 direction LR
 
-namespace PantryAggregate {
-  class Pantry {
-    <<AggregateRoot>>
-    +Guid Id
-    +Guid OwnerId
-  }
-  class PantryItem {
-    <<Entity>>
-    +Guid Id
-    +Date ExpirationDate
-    +bool IsActive
-  }
-  class Quantity {
-    <<ValueObject>>
-    +decimal Value
-    +string Unit
-  }
-  class ProductReference {
-    <<ValueObject>>
-    +string Barcode
-    +string Name
-  }
+class Pantry {
+  <<AggregateRoot>>
+  +Guid Id
+  +Guid OwnerId
+}
+class PantryItem {
+  <<Entity>>
+  +Guid Id
+  +Date ExpirationDate
+  +bool IsActive
+}
+class Quantity {
+  <<ValueObject>>
+  +decimal Value
+  +string Unit
+}
+class ProductReference {
+  <<ValueObject>>
+  +string Barcode
+  +string Name
 }
 
-namespace UserProfileAggregate {
-  class UserProfile {
-    <<AggregateRoot>>
-    +Guid Id
-    +Guid UserId
-  }
-  class DietaryPreference {
-    <<ValueObject>>
-    +string Code
-  }
+Pantry "1" *-- "0..*" PantryItem : contiene
+PantryItem "1" *-- "1" Quantity : cantidad
+PantryItem "1" *-- "1" ProductReference : producto
+```
+
+### Aggregate UserProfile
+
+```mermaid
+classDiagram
+direction LR
+
+class UserProfile {
+  <<AggregateRoot>>
+  +Guid Id
+  +Guid UserId
 }
+class DietaryPreference {
+  <<ValueObject>>
+  +string Code
+}
+
+UserProfile "1" *-- "0..*" DietaryPreference : preferencias
+```
+
+### Servicios y repositorios
+
+```mermaid
+classDiagram
+direction LR
 
 class PantryAppService {
   <<ApplicationService>>
@@ -68,14 +88,9 @@ class PantryRepository {
 class UserProfileRepository {
   <<Repository>>
 }
-
-Pantry "1" *-- "0..*" PantryItem : contiene
-PantryItem "1" *-- "1" Quantity : cantidad
-PantryItem "1" *-- "1" ProductReference : producto
-UserProfile "1" *-- "0..*" DietaryPreference : preferencias
 ```
 
-La fuente Mermaid está incluida en esta página y constituye la versión editable del diagrama.
+La fuente Mermaid de los tres bloques está incluida en esta página y constituye la versión editable del diagrama conceptual.
 
 ### Decisión sobre el Domain Service
 
